@@ -18,15 +18,15 @@
 --soft-heading: #5d544d;
 }
 
-* {
+*, *::before, *::after {
 box-sizing: border-box;
 margin: 0;
 padding: 0;
 font-family: "Palatino", "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
 
-html { scroll-behavior: smooth; }
-body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; overflow-x: hidden; }
+html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; max-width: 100%; overflow-x: clip; }
 
 /* --- 1. 優雅預載入器 --- */
 #preloader {
@@ -68,19 +68,59 @@ height: 85vh; display: flex; flex-direction: column; align-items: center; justif
 .step-number { font-size: 2.5rem; color: var(--accent-color); opacity: 0.4; margin-bottom: 15px; font-style: italic; font-weight: 200; }
 .step-card h4 { letter-spacing: 2px; margin-bottom: 15px; font-weight: 400; text-transform: uppercase; }
 
-/* --- Design Studio 佈局 --- */
-#customizer { background-color: var(--white); padding: 100px 0; }
-.custom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: flex-start; }
-.control-group { margin-bottom: 45px; position: relative; }
-.control-group h3 { margin-bottom: 20px; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; font-size: 1rem; letter-spacing: 2px; text-transform: uppercase; }
+/* --- Container & Layout Alignment Fix --- */
+.container {
+width: 100%;
+max-width: 1200px;
+margin-left: auto;
+margin-right: auto;
+padding-left: 20px;
+padding-right: 20px;
+}
 
-.scroll-wrapper { position: relative; padding: 0 45px; display: flex; align-items: center; overflow: hidden; }
-.no-nav-wrapper { padding: 0 45px; display: flex; align-items: center; }
+#customizer { background-color: var(--white); padding: 80px 0; width: 100%; }
+.custom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: flex-start; width: 100%; }
 
-.options-list { display: flex; gap: 15px; overflow-x: auto; scroll-behavior: smooth; padding: 15px 5px 30px 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; }
+.controls-section { width: 100%; }
+
+/* --- Progressive Step Reveal --- */
+.step-group {
+display: none;
+margin-bottom: 36px;
+position: relative;
+width: 100%;
+padding: 20px;
+border: 1px solid #f2ece6;
+background: #fffdfb;
+border-radius: 4px;
+animation: stepReveal 0.35s ease;
+}
+.step-group.active-step { display: block; }
+.step-group.completed-step { border-color: #e6d5c3; }
+
+@keyframes stepReveal {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.step-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+border-bottom: 1px solid #f0f0f0;
+padding-bottom: 10px;
+margin-bottom: 18px;
+}
+.step-header h3 { font-size: 0.92rem; letter-spacing: 2px; text-transform: uppercase; color: var(--soft-heading); }
+.step-picked { font-size: 0.78rem; color: var(--accent-color); font-weight: bold; cursor: pointer; text-decoration: underline; background: none; border: none; }
+
+.scroll-wrapper { position: relative; padding: 0 40px; display: flex; align-items: center; width: 100%; }
+
+.options-list { display: flex; gap: 15px; overflow-x: auto; scroll-behavior: smooth; padding: 12px 5px 20px 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; }
 .options-list::-webkit-scrollbar { display: none; }
 
-/* --- 選項圖片視覺優化 --- */
+/* --- Standardized Option Item & Image Sizing --- */
 .option-item { flex: 0 0 calc((100% - 30px) / 3); cursor: pointer; text-align: center; transition: 0.3s; position: relative; }
 
 .img-container {
@@ -104,30 +144,25 @@ display: block;
 transition: transform 0.3s ease;
 }
 
-/* 針對 Top 的修正：放大至 3.5 倍 */
 .is-top img {
 object-position: top center;
 transform: scale(3.5) translate(4%, 35%);
 }
 
-/* 針對 Bottom 的修正：保持滿意設定 */
-.is-bottom img {
+.is-bottom img, .is-closure img {
 object-position: center 50%;
 transform: scale(1.2) translateY(-7%);
 }
 
-/* Lace 與 Closure 保持標準 */
-.is-lace img, .is-closure img {
+.is-silhouette img {
 object-fit: cover;
 object-position: center;
 }
 
-#lace-options .img-container { background-color: var(--skin-tone); }
-
 .option-item.active .img-container {
 border-color: var(--accent-color);
 border-width: 2px;
-transform: scale(1.05);
+transform: scale(1.03);
 box-shadow: 0 5px 15px rgba(212, 163, 115, 0.2);
 }
 .option-item span { font-size: 0.7rem; display: block; margin-top: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; transition: 0.3s; }
@@ -141,11 +176,27 @@ z-index: 10; display: flex; align-items: center; justify-content: center; font-s
 .nav-btn:hover { background: var(--accent-color); color: white; }
 .btn-left { left: 0px; } .btn-right { right: 0px; }
 
-/* --- 效果圖固定樣式 --- */
-.preview-section { position: -webkit-sticky; position: sticky; top: 110px; text-align: center; }
-canvas { width: 100%; height: auto; max-width: 405px; border: 1px solid #eee; box-shadow: var(--shadow); background: var(--skin-tone); border-radius: 20px; }
+/* --- Preview Section --- */
+.preview-section { position: -webkit-sticky; position: sticky; top: 110px; text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center; }
+canvas { width: 100%; height: auto; max-width: 405px; border: 1px solid #eee; box-shadow: var(--shadow); background: var(--skin-tone); border-radius: 20px; display: block; }
 
-.inquiry-form { margin-top: 40px; padding: 35px; background: #fafafa; border-radius: 4px; border: 1px solid #eee; }
+.selection-summary {
+margin-top: 16px;
+width: 100%;
+max-width: 405px;
+padding: 14px 16px;
+background: #fdfcfb;
+border: 1px solid #eee;
+border-radius: 4px;
+text-align: left;
+font-size: 0.82rem;
+color: #666;
+}
+.selection-summary p { margin-bottom: 4px; }
+.selection-summary p:last-child { margin-bottom: 0; }
+
+.inquiry-form { display: none; margin-top: 24px; padding: 35px; background: #fafafa; border-radius: 4px; border: 1px solid #eee; width: 100%; animation: stepReveal 0.35s ease; }
+.inquiry-form.active-step { display: block; }
 .form-row { margin-bottom: 22px; text-align: left; }
 .form-row label { display: block; font-size: 0.75rem; margin-bottom: 8px; font-weight: bold; color: #777; text-transform: uppercase; letter-spacing: 1px; }
 input, textarea, select { width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 2px; font-size: 16px; font-family: inherit; background: white; }
@@ -158,27 +209,23 @@ input, textarea, select { width: 100%; padding: 14px; border: 1px solid #ddd; bo
 .btn-primary:hover { background-color: var(--text-color); }
 
 /* --- FAQ --- */
-.faq-section { padding: 100px 0; }
+.faq-section { padding: 80px 0; }
 .faq-item { margin-bottom: 10px; border-bottom: 1px solid #eee; }
 .faq-question { padding: 25px; width: 100%; text-align: left; background: none; border: none; cursor: pointer; font-size: 1rem; display: flex; justify-content: space-between; font-family: inherit; letter-spacing: 1px; }
 .faq-answer { padding: 0 25px; max-height: 0; overflow: hidden; transition: 0.3s ease-out; color: #777; white-space: pre-line; font-size: 0.95rem; }
 
-.lace-zoom {
-position: fixed; width: 220px; height: 220px; border: 4px solid white; border-radius: 50%;
-box-shadow: 0 8px 25px rgba(0,0,0,0.3); pointer-events: none; display: none; z-index: 9999;
-background-repeat: no-repeat; background-color: var(--skin-tone);
-}
-
 @media (max-width: 768px) {
-.container { padding: 20px; }
+.container { padding-left: 16px; padding-right: 16px; }
 .hero-minimal h1 { font-size: 2.2rem; }
 .custom-grid { grid-template-columns: 1fr; gap: 0; }
-.preview-section { position: relative; top: 0; order: -1; width: 100%; padding-bottom: 40px; }
-canvas { max-width: 90%; margin: 0 auto; }
+.preview-section { position: relative; top: 0; order: -1; width: 100%; padding-bottom: 30px; }
+canvas { max-width: 100%; margin: 0 auto; }
 .steps-container { grid-template-columns: 1fr; }
 .option-item { flex: 0 0 32%; }
 .nav-btn { display: none; }
-.no-nav-wrapper { padding: 0 5px; }
+.scroll-wrapper { padding: 0 5px; }
+.step-group { padding: 16px 14px; }
+.inquiry-form { padding: 22px 18px; }
 .whatsapp-input { flex-direction: column; align-items: stretch; }
 .whatsapp-input select { width: 100%; }
 }
@@ -212,7 +259,7 @@ canvas { max-width: 90%; margin: 0 auto; }
 <section class="steps-section">
 <h2 style="letter-spacing: 4px; font-weight: 300;">3 STEPS TO YOUR DREAM DRESS</h2>
 <div class="steps-container">
-<div class="step-card"><div class="step-number">01</div><h4>VISUALIZE</h4><p>Come explore our online studio, where you can combine various tops, skirts, and delicate laces.</p></div>
+<div class="step-card"><div class="step-number">01</div><h4>VISUALIZE</h4><p>Step through our guided online studio to pick your silhouettes, top, skirt, and closure.</p></div>
 <div class="step-card"><div class="step-number">02</div><h4>CONSULT</h4><p>Submit your design, and our professional team will reach out for a personal consultation.</p></div>
 <div class="step-card"><div class="step-number">03</div><h4>CREATE</h4><p>Once complete, your custom dress is meticulously handcrafted and delivered to your doorstep.</p></div>
 </div>
@@ -221,42 +268,80 @@ canvas { max-width: 90%; margin: 0 auto; }
 
 <section id="customizer">
 <div class="container">
-<h2 style="text-align: center; margin-bottom: 60px; letter-spacing: 4px; font-weight: 300;">ONLINE DESIGN STUDIO</h2>
+<h2 style="text-align: center; margin-bottom: 50px; letter-spacing: 4px; font-weight: 300;">ONLINE DESIGN STUDIO</h2>
 <div class="custom-grid">
 <div class="controls-section">
-<div class="control-group">
-<h3>1. Select Top Base Silhouette</h3>
+
+<!-- Step 1: Top Silhouette -->
+<div id="step-top-silhouette" class="step-group active-step">
+<div class="step-header">
+<h3>1. Select Top Silhouette</h3>
+<button type="button" class="step-picked" id="badge-top-silhouette" onclick="reopenStep('step-top-silhouette')" style="display:none;"></button>
+</div>
+<div class="scroll-wrapper">
+<button class="nav-btn btn-left" onmouseenter="startScroll('top-silhouette-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
+<div id="top-silhouette-options" class="options-list"></div>
+<button class="nav-btn btn-right" onmouseenter="startScroll('top-silhouette-options', 5)" onmouseleave="stopScroll()">&#10095;</button>
+</div>
+</div>
+
+<!-- Step 2: Select Top -->
+<div id="step-top-item" class="step-group">
+<div class="step-header">
+<h3>2. Select Top</h3>
+<button type="button" class="step-picked" id="badge-top-item" onclick="reopenStep('step-top-item')" style="display:none;"></button>
+</div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('top-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
 <div id="top-options" class="options-list"></div>
 <button class="nav-btn btn-right" onmouseenter="startScroll('top-options', 5)" onmouseleave="stopScroll()">&#10095;</button>
 </div>
 </div>
-<div class="control-group">
-<h3>2. Select Bottom Base Silhouette</h3>
+
+<!-- Step 3: Bottom Silhouette -->
+<div id="step-bottom-silhouette" class="step-group">
+<div class="step-header">
+<h3>3. Select Bottom Silhouette</h3>
+<button type="button" class="step-picked" id="badge-bottom-silhouette" onclick="reopenStep('step-bottom-silhouette')" style="display:none;"></button>
+</div>
+<div class="scroll-wrapper">
+<button class="nav-btn btn-left" onmouseenter="startScroll('bottom-silhouette-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
+<div id="bottom-silhouette-options" class="options-list"></div>
+<button class="nav-btn btn-right" onmouseenter="startScroll('bottom-silhouette-options', 5)" onmouseleave="stopScroll()">&#10095;</button>
+</div>
+</div>
+
+<!-- Step 4: Select Bottom -->
+<div id="step-bottom-item" class="step-group">
+<div class="step-header">
+<h3>4. Select Bottom</h3>
+<button type="button" class="step-picked" id="badge-bottom-item" onclick="reopenStep('step-bottom-item')" style="display:none;"></button>
+</div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('bottom-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
 <div id="bottom-options" class="options-list"></div>
 <button class="nav-btn btn-right" onmouseenter="startScroll('bottom-options', 5)" onmouseleave="stopScroll()">&#10095;</button>
 </div>
 </div>
-<div class="control-group">
-<h3>3. Choose Lace (Hover to zoom)</h3>
+
+<!-- Step 5: Select Closure -->
+<div id="step-closure" class="step-group">
+<div class="step-header">
+<h3>5. Select Closure</h3>
+<button type="button" class="step-picked" id="badge-closure" onclick="reopenStep('step-closure')" style="display:none;"></button>
+</div>
 <div class="scroll-wrapper">
-<button class="nav-btn btn-left" onmouseenter="startScroll('lace-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
-<div id="lace-options" class="options-list"></div>
-<button class="nav-btn btn-right" onmouseenter="startScroll('lace-options', 5)" onmouseleave="stopScroll()">&#10095;</button>
-</div>
-</div>
-
-<div class="control-group">
-<h3>4. Select Closure Type</h3>
-<div class="no-nav-wrapper">
+<button class="nav-btn btn-left" onmouseenter="startScroll('closure-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
 <div id="closure-options" class="options-list"></div>
+<button class="nav-btn btn-right" onmouseenter="startScroll('closure-options', 5)" onmouseleave="stopScroll()">&#10095;</button>
 </div>
 </div>
 
-<div class="inquiry-form">
+<!-- Step 6: Inquiry Form -->
+<div id="step-form" class="inquiry-form">
+<div class="step-header">
+<h3>6. Bridal Details & Inquiry</h3>
+</div>
 <div class="form-row"><label>Bridal Name *</label><input type="text" id="u-name" placeholder="Name for the dress tag" oninput="updateCanvas()"></div>
 <div class="form-row"><label>Email *</label><input type="email" id="u-email" placeholder="example@mail.com"></div>
 <div class="form-row">
@@ -296,7 +381,14 @@ canvas { max-width: 90%; margin: 0 auto; }
 
 <div class="preview-section">
 <canvas id="dressCanvas" width="600" height="900"></canvas>
-<div style="margin-top:20px;">
+<div class="selection-summary" id="selection-summary">
+<p><strong>Top Silhouette:</strong> <span id="sum-top-sil">—</span></p>
+<p><strong>Top:</strong> <span id="sum-top">—</span></p>
+<p><strong>Bottom Silhouette:</strong> <span id="sum-bot-sil">—</span></p>
+<p><strong>Bottom:</strong> <span id="sum-bot">—</span></p>
+<p><strong>Closure:</strong> <span id="sum-closure">—</span></p>
+</div>
+<div style="margin-top:16px; width: 100%; max-width: 405px;">
 <button class="btn-primary" onclick="downloadDesign()" style="background:#555;">Download Design</button>
 </div>
 </div>
@@ -309,68 +401,120 @@ canvas { max-width: 90%; margin: 0 auto; }
 <div id="faq-container"></div>
 </section>
 
-<div id="lace-zoom" class="lace-zoom"></div>
-
 <script>
-const topBases = [
-{ id: 't1', name: 'Off-Shoulder', src: 'https://i.postimg.cc/qMjw969t/Top-Only.png' },
-{ id: 't2', name: 'V-Neckline', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:V-Neck' },
-{ id: 't3', name: 'High Neck', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:High-Neck' },
-{ id: 't4', name: 'Turtle Neck', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Turtle-Neck' },
-{ id: 't5', name: 'U-Neckline', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:U-Neck' },
-{ id: 't6', name: 'Straigth Neck', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Straight-Neck' }
+const topSilhouettes = [
+{ id: 'asymmetrical', name: 'Asymmetrical', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Asymmetrical' },
+{ id: 'off-shoulder', name: 'Off-Shoulder', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Off-Shoulder' },
+{ id: 'tube', name: 'Tube', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Tube' },
+{ id: 'straps', name: 'Straps', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Straps' },
+{ id: 'sleeve', name: 'Sleeve', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Sleeve' }
 ];
-const bottomBases = [
-{ id: 'b1', name: 'Fishtail Cut', src: 'https://i.postimg.cc/90BbXD0R/Bottom-Only.png' },
-{ id: 'b2', name: 'Ball Gown', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:BallGown' },
-{ id: 'b3', name: 'A-Line Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:A-Line' },
-{ id: 'b4', name: 'Tea Dress', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:TeaDress' },
-{ id: 'b5', name: 'Mini Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:MiniSkirt' },
-{ id: 'b6', name: 'H-Line Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:H-Line' },
+
+const topBasesBySilhouette = {
+'asymmetrical': [
+{ id: 'ta1', name: 'One-Shoulder Satin', src: 'https://i.postimg.cc/qMjw969t/Top-Only.png' },
+{ id: 'ta2', name: 'Asymmetric Drape', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Asym+Drape' }
+],
+'off-shoulder': [
+{ id: 'to1', name: 'Classic Off-Shoulder', src: 'https://i.postimg.cc/qMjw969t/Top-Only.png' },
+{ id: 'to2', name: 'Sweetheart Off-Shoulder', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Sweetheart+OS' }
+],
+'tube': [
+{ id: 'tt1', name: 'Straight Tube', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Straight+Tube' },
+{ id: 'tt2', name: 'Sculpted Corset Tube', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Corset+Tube' }
+],
+'straps': [
+{ id: 'ts1', name: 'Delicate Straps', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Delicate+Straps' },
+{ id: 'ts2', name: 'Wide Straps', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Wide+Straps' }
+],
+'sleeve': [
+{ id: 'tl1', name: 'Long Fitted Sleeve', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Long+Sleeve' },
+{ id: 'tl2', name: 'Short Puff Sleeve', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Puff+Sleeve' }
+]
+};
+
+const bottomSilhouettes = [
+{ id: 'h-line', name: 'H-Line', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=H-Line' },
+{ id: 'a-line', name: 'A-Line', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=A-Line' },
+{ id: 'mermaid-trumpet', name: 'Mermaid / Trumpet', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Mermaid/Trumpet' },
+{ id: 'princess-gown', name: 'Princess Gown', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Princess+Gown' }
 ];
-const laces = [
-{ id: 'l1', name: 'Vine Lace', src: 'https://i.postimg.cc/fRW8qfyb/Try.jpg' },
-{ id: 'l2', name: 'Floral Lace', src: 'https://via.placeholder.com/600x900/ffffff/000?text=Lace:Floral' },
-{ id: 'l3', name: 'Geometric', src: 'https://via.placeholder.com/600x900/ffffff/000?text=Lace:Modern' },
-{ id: 'l4', name: 'Cotton Lace', src: 'https://via.placeholder.com/600x900/ffffff/000?text=Lace:Cotton' },
-{ id: 'l5', name: 'Plain', src: 'https://via.placeholder.com/600x900/ffffff/000?text=Lace:Plain' },
-{ id: 'l6', name: 'French Lace', src: 'https://via.placeholder.com/600x900/ffffff/000?text=Lace:French' },
-];
+
+const bottomBasesBySilhouette = {
+'h-line': [
+{ id: 'bh1', name: 'Clean H-Line Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:H-Line' },
+{ id: 'bh2', name: 'Pleated H-Line', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Pleated+H' }
+],
+'a-line': [
+{ id: 'ba1', name: 'Classic A-Line Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:A-Line' },
+{ id: 'ba2', name: 'Flowing A-Line', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Flow+A-Line' }
+],
+'mermaid-trumpet': [
+{ id: 'bm1', name: 'Fishtail Cut', src: 'https://i.postimg.cc/90BbXD0R/Bottom-Only.png' },
+{ id: 'bm2', name: 'Sculpted Trumpet', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Trumpet' }
+],
+'princess-gown': [
+{ id: 'bp1', name: 'Full Ball Gown', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:BallGown' },
+{ id: 'bp2', name: 'Cathedral Princess', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Princess' }
+]
+};
+
 const closures = [
 { id: 'c1', name: 'Zipper', src: 'https://via.placeholder.com/600x900/fff8f8/d4a373?text=Zipper' },
 { id: 'c2', name: 'Lace-up', src: 'https://via.placeholder.com/600x900/fff8f8/d4a373?text=Lace-up' },
 { id: 'c3', name: 'Buttons & Loops', src: 'https://via.placeholder.com/600x900/fff8f8/d4a373?text=Buttons' }
 ];
 
-let selTop = topBases[0], selBottom = bottomBases[0], selLace = laces[0], selClosure = closures[0];
+let selTopSilhouette = null;
+let selTop = topBasesBySilhouette['off-shoulder'][0];
+let selBottomSilhouette = null;
+let selBottom = bottomBasesBySilhouette['mermaid-trumpet'][0];
+let selClosure = null;
+
 let scrollInterval;
 const canvas = document.getElementById('dressCanvas'), ctx = canvas.getContext('2d');
-const zoomBox = document.getElementById('lace-zoom');
 
-const offscreenCanvas = document.createElement('canvas');
-offscreenCanvas.width = 600; offscreenCanvas.height = 900;
-const oCtx = offscreenCanvas.getContext('2d');
+function collectAllImageUrls() {
+const topList = Object.values(topBasesBySilhouette).flat();
+const botList = Object.values(bottomBasesBySilhouette).flat();
+return [
+...topSilhouettes.map(x => x.src),
+...topList.map(x => x.src),
+...bottomSilhouettes.map(x => x.src),
+...botList.map(x => x.src),
+...closures.map(x => x.src)
+];
+}
 
 function preloadAllImages() {
-const allUrls = [...topBases.map(x=>x.src), ...bottomBases.map(x=>x.src), ...laces.map(x=>x.src), ...closures.map(x=>x.src)];
+const allUrls = [...new Set(collectAllImageUrls())];
 let loadedCount = 0;
 const total = allUrls.length;
 const bar = document.getElementById('loader-bar');
+
+setTimeout(() => {
+const pre = document.getElementById('preloader');
+if (pre && pre.style.visibility !== 'hidden') {
+pre.style.opacity = '0';
+setTimeout(() => { pre.style.visibility = 'hidden'; init(); }, 500);
+}
+}, 2500);
 
 allUrls.forEach(url => {
 const img = new Image();
 img.crossOrigin = "anonymous";
 img.onload = () => {
 loadedCount++;
-bar.style.width = (loadedCount / total * 100) + '%';
-if(loadedCount === total) {
+if (bar) bar.style.width = (loadedCount / total * 100) + '%';
+if (loadedCount === total) {
 setTimeout(() => {
-document.getElementById('preloader').style.opacity= '0';
+const pre = document.getElementById('preloader');
+if (pre) pre.style.opacity = '0';
 setTimeout(() => {
-document.getElementById('preloader').style.visibility = 'hidden';
+if (pre) pre.style.visibility = 'hidden';
 init();
-}, 1000);
 }, 800);
+}, 500);
 }
 };
 img.onerror = img.onload;
@@ -379,11 +523,11 @@ img.src = url;
 }
 
 function init() {
-renderList('top-options', topBases, 'top');
-renderList('bottom-options', bottomBases, 'bottom');
-renderList('lace-options', laces, 'lace');
-renderList('closure-options', closures, 'closure');
+renderSilhouetteList('top-silhouette-options', topSilhouettes, 'top-silhouette');
+renderSilhouetteList('bottom-silhouette-options', bottomSilhouettes, 'bottom-silhouette');
+renderClosureList();
 renderFAQ();
+updateSummary();
 updateCanvas();
 }
 
@@ -394,50 +538,153 @@ scrollInterval = setInterval(() => { el.scrollLeft += step; }, 15);
 }
 function stopScroll() { clearInterval(scrollInterval); }
 
-function renderList(id, data, type) {
-const el = document.getElementById(id);
-data.forEach((item, i) => {
+function setStepBadge(badgeId, text) {
+const badge = document.getElementById(badgeId);
+if (!badge) return;
+badge.textContent = `${text} (Change)`;
+badge.style.display = 'inline-block';
+}
+
+function showStep(stepId) {
+const el = document.getElementById(stepId);
+if (!el) return;
+el.classList.add('active-step');
+}
+
+function reopenStep(stepId) {
+showStep(stepId);
+document.getElementById(stepId).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderSilhouetteList(containerId, listData, kind) {
+const el = document.getElementById(containerId);
+if (!el) return;
+el.innerHTML = '';
+
+listData.forEach(item => {
 const div = document.createElement('div');
-div.className = `option-item is-${type} ${i===0?'active':''}`;
+div.className = 'option-item is-silhouette';
 div.innerHTML = `
-<div class="img-container"><img src="${item.src}"></div>
+<div class="img-container"><img src="${item.src}" alt="${item.name}"></div>
 <span>${item.name}</span>
 `;
 
 div.onclick = () => {
 el.querySelectorAll('.option-item').forEach(x => x.classList.remove('active'));
 div.classList.add('active');
-if(type === 'top') selTop = item;
-if(type === 'bottom') selBottom = item;
-if(type === 'lace') selLace = item;
-if(type === 'closure') selClosure = item;
+
+if (kind === 'top-silhouette') {
+selTopSilhouette = item;
+document.getElementById('step-top-silhouette').classList.add('completed-step');
+setStepBadge('badge-top-silhouette', item.name);
+const matchingTops = topBasesBySilhouette[item.id] || [];
+selTop = matchingTops[0] || selTop;
+renderVariantList('top-options', matchingTops, 'top');
+showStep('step-top-item');
+document.getElementById('step-top-item').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+} else if (kind === 'bottom-silhouette') {
+selBottomSilhouette = item;
+document.getElementById('step-bottom-silhouette').classList.add('completed-step');
+setStepBadge('badge-bottom-silhouette', item.name);
+const matchingBottoms = bottomBasesBySilhouette[item.id] || [];
+selBottom = matchingBottoms[0] || selBottom;
+renderVariantList('bottom-options', matchingBottoms, 'bottom');
+showStep('step-bottom-item');
+document.getElementById('step-bottom-item').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+updateSummary();
 updateCanvas();
 };
 
-if(type === 'lace') {
-const imgEl = div.querySelector('img');
-div.onmouseenter = () => {
-zoomBox.style.display = 'block'; zoomBox.style.backgroundImage = `url(${item.src})`; zoomBox.style.backgroundSize = "800px 800px";
-};
-div.onmousemove = (e) => {
-const rect = imgEl.getBoundingClientRect();
-const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
-const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
-zoomBox.style.left = (e.clientX + 20) + 'px'; zoomBox.style.top = (e.clientY - 110) + 'px';
-zoomBox.style.backgroundPosition = `${xPercent}% ${yPercent}%`;
-};
-div.onmouseleave = () => zoomBox.style.display = 'none';
-}
 el.appendChild(div);
 });
 }
 
+function renderVariantList(containerId, items, type) {
+const el = document.getElementById(containerId);
+if (!el) return;
+el.innerHTML = '';
+
+items.forEach((item, idx) => {
+const div = document.createElement('div');
+div.className = `option-item is-${type} ${idx === 0 ? 'active' : ''}`;
+div.innerHTML = `
+<div class="img-container"><img src="${item.src}" alt="${item.name}"></div>
+<span>${item.name}</span>
+`;
+
+div.onclick = () => {
+el.querySelectorAll('.option-item').forEach(x => x.classList.remove('active'));
+div.classList.add('active');
+
+if (type === 'top') {
+selTop = item;
+document.getElementById('step-top-item').classList.add('completed-step');
+setStepBadge('badge-top-item', item.name);
+showStep('step-bottom-silhouette');
+document.getElementById('step-bottom-silhouette').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+} else if (type === 'bottom') {
+selBottom = item;
+document.getElementById('step-bottom-item').classList.add('completed-step');
+setStepBadge('badge-bottom-item', item.name);
+showStep('step-closure');
+document.getElementById('step-closure').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+updateSummary();
+updateCanvas();
+};
+
+el.appendChild(div);
+});
+}
+
+function renderClosureList() {
+const el = document.getElementById('closure-options');
+if (!el) return;
+el.innerHTML = '';
+
+closures.forEach(item => {
+const div = document.createElement('div');
+div.className = 'option-item is-closure';
+div.innerHTML = `
+<div class="img-container"><img src="${item.src}" alt="${item.name}"></div>
+<span>${item.name}</span>
+`;
+
+div.onclick = () => {
+el.querySelectorAll('.option-item').forEach(x => x.classList.remove('active'));
+div.classList.add('active');
+selClosure = item;
+document.getElementById('step-closure').classList.add('completed-step');
+setStepBadge('badge-closure', item.name);
+showStep('step-form');
+document.getElementById('step-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+updateSummary();
+updateCanvas();
+};
+
+el.appendChild(div);
+});
+}
+
+function updateSummary() {
+document.getElementById('sum-top-sil').textContent = selTopSilhouette ? selTopSilhouette.name : '—';
+document.getElementById('sum-top').textContent = selTopSilhouette && selTop ? selTop.name : '—';
+document.getElementById('sum-bot-sil').textContent = selBottomSilhouette ? selBottomSilhouette.name : '—';
+document.getElementById('sum-bot').textContent = selBottomSilhouette && selBottom ? selBottom.name : '—';
+document.getElementById('sum-closure').textContent = selClosure ? selClosure.name : '—';
+}
+
 function renderFAQ() {
 const container = document.getElementById('faq-container');
+if(!container) return;
+container.innerHTML = '';
 const faqs = [
 { q: "How long does it take? Can rush production be arranged for a quicker timeframe?", a: " The production time for your gown is approximately 3 to 6 months after all details are confirmed. Please note that the shipping period will vary depending on your destination. Once we finalize all the details, no further alterations can be made. \n\nDepending on the circumstances, we may be able to accommodate rush orders. There is typically an extra charge for rush orders to cover the expedited production and handling costs. Please contact us for specific pricing details based on your order." },
 { q: "Physical fitting?", a: "Yes, we have designated studios. Please book 2 weeks in advance." },
-{ q: "Custom Lace?", a: "Contact us with your reference to check feasibility." }
+{ q: "Custom consultation?", a: "Contact us with your reference to check feasibility." }
 ];
 faqs.forEach(f => {
 const div = document.createElement('div');
@@ -446,57 +693,31 @@ div.innerHTML = `<button class="faq-question">${f.q} <span>+</span></button><div
 div.onclick = () => {
 const ans = div.querySelector('.faq-answer');
 const isOpen = ans.style.maxHeight && ans.style.maxHeight !== '0px';
-ans.style.maxHeight = isOpen ? '0px' :ans.scrollHeight + 'px';
+ans.style.maxHeight = isOpen ? '0px' : ans.scrollHeight + 'px';
 div.querySelector('span').innerText = isOpen ? '+' : '-';
 };
 container.appendChild(div);
 });
 }
 
-function jumpTo(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+function jumpTo(id) {
+const el = document.getElementById(id);
+if(el) el.scrollIntoView({ behavior: 'smooth' });
+}
 
 function updateCanvas() {
 const tImg = new Image(); tImg.crossOrigin = "anonymous"; tImg.src = selTop.src;
 tImg.onload = () => {
 const bImg = new Image(); bImg.crossOrigin = "anonymous"; bImg.src = selBottom.src;
 bImg.onload = () => {
-const lImg = new Image(); lImg.crossOrigin = "anonymous"; lImg.src = selLace.src;
-lImg.onload = () => {
-oCtx.clearRect(0, 0, 600, 900);
-oCtx.globalCompositeOperation = 'source-over';
-oCtx.drawImage(tImg, 0, 0, 600, 900);
-oCtx.drawImage(bImg, 0, 0, 600, 900);
-oCtx.globalCompositeOperation = 'source-in';
-
-// --- 修改部分 1：調整比例為 25% 並增強對比 ---
-const scale = 0.25; // 提升花紋尺寸，增加可視性
-const pattern = oCtx.createPattern(lImg, 'repeat');
-const matrix = new DOMMatrix().scaleSelf(scale, scale);
-pattern.setTransform(matrix);
-
-// 在填充 Pattern 之前，先將 Lace 區塊強制「著色」為深灰色
-// 這樣當它以 Overlay 模式疊加時，會顯得更清晰
-oCtx.fillStyle = "rgba(100, 100, 100, 1.0)";
-oCtx.fillRect(0, 0, 600, 900);
-
-oCtx.globalCompositeOperation = 'source-in';
-oCtx.fillStyle = pattern;
-oCtx.fillRect(0, 0, 600, 900);
-
-// --- 繪製完成，回到主畫布 ---
 ctx.clearRect(0, 0, 600, 900);
 ctx.fillStyle = "#bcaf9c";
 ctx.fillRect(0, 0, 600, 900);
+
 ctx.globalCompositeOperation = 'source-over';
 ctx.drawImage(tImg, 0, 0, 600, 900);
 ctx.drawImage(bImg, 0, 0, 600, 900);
-ctx.globalCompositeOperation = 'overlay';
 
-// --- 修改部分 2：透明度設為 100%，最大化蕾絲質感 ---
-ctx.globalAlpha = 1.0;
-ctx.drawImage(offscreenCanvas, 0, 0, 600, 900);
-ctx.globalAlpha = 1.0;
-ctx.globalCompositeOperation = 'source-over';
 ctx.fillStyle = "#A7967E";
 ctx.textAlign = "right";
 const nameInput = document.getElementById('u-name').value || "Bridal Name";
@@ -506,11 +727,26 @@ ctx.font = "italic 24px Palatino";
 ctx.fillText("& Bridallel", 575, 85);
 };
 };
-};
 }
 
-function submitForm() { alert("Inquiry Sent!\nSelected Closure: " + selClosure.name); }
-function downloadDesign() { const link = document.createElement('a'); link.download = `Bridal-Design.png`; link.href = canvas.toDataURL(); link.click(); }
+function submitForm() {
+const closureLabel = selClosure ? selClosure.name : "Not selected yet";
+alert(
+"Inquiry Sent!\n" +
+"Top Silhouette: " + (selTopSilhouette ? selTopSilhouette.name : "-") + "\n" +
+"Top: " + (selTopSilhouette && selTop ? selTop.name : "-") + "\n" +
+"Bottom Silhouette: " + (selBottomSilhouette ? selBottomSilhouette.name : "-") + "\n" +
+"Bottom: " + (selBottomSilhouette && selBottom ? selBottom.name : "-") + "\n" +
+"Closure: " + closureLabel
+);
+}
+
+function downloadDesign() {
+const link = document.createElement('a');
+link.download = `Bridal-Design.png`;
+link.href = canvas.toDataURL();
+link.click();
+}
 
 window.onload = preloadAllImages;
 </script>
