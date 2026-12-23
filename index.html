@@ -106,35 +106,18 @@ to { opacity: 1; transform: translateY(0); }
 
 .step-header {
 display: flex;
-flex-wrap: wrap;
-justify-content: space-between;
-align-items: baseline;
-gap: 8px 12px;
+align-items: center;
 border-bottom: 1px solid #f0f0f0;
 padding-bottom: 10px;
 margin-bottom: 18px;
 }
 .step-header h3 {
-flex: 1 1 180px;
-min-width: 0;
+width: 100%;
 font-size: 0.92rem;
 letter-spacing: 1.5px;
 text-transform: uppercase;
 color: var(--soft-heading);
 line-height: 1.35;
-}
-.step-picked {
-flex: 0 1 auto;
-max-width: 100%;
-text-align: right;
-font-size: 0.76rem;
-color: var(--accent-color);
-font-weight: bold;
-cursor: pointer;
-text-decoration: underline;
-background: none;
-border: none;
-line-height: 1.3;
 }
 
 .scroll-wrapper { position: relative; padding: 0 40px; display: flex; align-items: center; width: 100%; min-width: 0; }
@@ -162,23 +145,20 @@ justify-content: center;
 width: 100%;
 height: 100%;
 object-fit: contain;
+object-position: center;
 display: block;
 transition: transform 0.3s ease;
+transform: none;
 }
 
-.is-top img {
-object-position: top center;
-transform: scale(3.5) translate(4%, 35%);
-}
-
-.is-bottom img, .is-closure img {
-object-position: center 50%;
-transform: scale(1.2) translateY(-7%);
-}
-
+/* Clean centering for standardized 1200x1600px / 600x600px assets */
+.is-top img,
+.is-bottom img,
+.is-closure img,
 .is-silhouette img {
-object-fit: cover;
+object-fit: contain;
 object-position: center;
+transform: none;
 }
 
 .option-item.active .img-container {
@@ -254,7 +234,6 @@ canvas { max-width: 100%; margin: 0 auto; }
 .scroll-wrapper { padding: 0 4px; }
 .step-group { padding: 16px 14px; }
 .step-header h3 { font-size: 0.85rem; letter-spacing: 1px; }
-.step-picked { font-size: 0.72rem; }
 .inquiry-form { padding: 22px 18px; }
 .whatsapp-input { flex-direction: column; align-items: stretch; }
 .whatsapp-input select { width: 100%; }
@@ -306,7 +285,6 @@ canvas { max-width: 100%; margin: 0 auto; }
 <div id="step-top-silhouette" class="step-group active-step">
 <div class="step-header">
 <h3>1. Select Top Silhouette</h3>
-<button type="button" class="step-picked" id="badge-top-silhouette" onclick="reopenStep('step-top-silhouette')" style="display:none;"></button>
 </div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('top-silhouette-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
@@ -319,7 +297,6 @@ canvas { max-width: 100%; margin: 0 auto; }
 <div id="step-top-item" class="step-group">
 <div class="step-header">
 <h3>2. Select Top</h3>
-<button type="button" class="step-picked" id="badge-top-item" onclick="reopenStep('step-top-item')" style="display:none;"></button>
 </div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('top-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
@@ -332,7 +309,6 @@ canvas { max-width: 100%; margin: 0 auto; }
 <div id="step-bottom-silhouette" class="step-group">
 <div class="step-header">
 <h3>3. Select Bottom Silhouette</h3>
-<button type="button" class="step-picked" id="badge-bottom-silhouette" onclick="reopenStep('step-bottom-silhouette')" style="display:none;"></button>
 </div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('bottom-silhouette-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
@@ -345,7 +321,6 @@ canvas { max-width: 100%; margin: 0 auto; }
 <div id="step-bottom-item" class="step-group">
 <div class="step-header">
 <h3>4. Select Bottom</h3>
-<button type="button" class="step-picked" id="badge-bottom-item" onclick="reopenStep('step-bottom-item')" style="display:none;"></button>
 </div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('bottom-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
@@ -358,7 +333,6 @@ canvas { max-width: 100%; margin: 0 auto; }
 <div id="step-closure" class="step-group">
 <div class="step-header">
 <h3>5. Select Closure</h3>
-<button type="button" class="step-picked" id="badge-closure" onclick="reopenStep('step-closure')" style="display:none;"></button>
 </div>
 <div class="scroll-wrapper">
 <button class="nav-btn btn-left" onmouseenter="startScroll('closure-options', -5)" onmouseleave="stopScroll()">&#10094;</button>
@@ -414,7 +388,7 @@ canvas { max-width: 100%; margin: 0 auto; }
 </div>
 
 <div class="preview-section">
-<canvas id="dressCanvas" width="600" height="900"></canvas>
+<canvas id="dressCanvas" width="600" height="800"></canvas>
 <div class="selection-summary" id="selection-summary">
 <p><strong>Top Silhouette:</strong> <span id="sum-top-sil">—</span></p>
 <p><strong>Top:</strong> <span id="sum-top">—</span></p>
@@ -444,350 +418,15 @@ const topSilhouettes = [
 const topBasesBySilhouette = {
 'asymmetrical': [
 { id: 'ta1', name: 'One-Shoulder Satin', src: 'https://i.postimg.cc/qMjw969t/Top-Only.png' },
-{ id: 'ta2', name: 'Asymmetric Drape', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Asym+Drape' }
+{ id: 'ta2', name: 'Asymmetric Drape', src: 'https://via.placeholder.com/600x800/fff8f8/888?text=Top:Asym+Drape' }
 ],
 'off-shoulder': [
 { id: 'to1', name: 'Classic Off-Shoulder', src: 'https://i.postimg.cc/qMjw969t/Top-Only.png' },
-{ id: 'to2', name: 'Sweetheart Off-Shoulder', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Sweetheart+OS' }
+{ id: 'to2', name: 'Sweetheart Off-Shoulder', src: 'https://via.placeholder.com/600x800/fff8f8/888?text=Top:Sweetheart+OS' }
 ],
 'tube': [
-{ id: 'tt1', name: 'Straight Tube', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Straight+Tube' },
-{ id: 'tt2', name: 'Sculpted Corset Tube', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Corset+Tube' }
+{ id: 'tt1', name: 'Straight Tube', src: 'https://via.placeholder.com/600x800/fff8f8/888?text=Top:Straight+Tube' },
+{ id: 'tt2', name: 'Sculpted Corset Tube', src: 'https://via.placeholder.com/600x800/fff8f8/888?text=Top:Corset+Tube' }
 ],
 'straps': [
-{ id: 'ts1', name: 'Delicate Straps', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Delicate+Straps' },
-{ id: 'ts2', name: 'Wide Straps', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Wide+Straps' }
-],
-'sleeve': [
-{ id: 'tl1', name: 'Long Fitted Sleeve', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Long+Sleeve' },
-{ id: 'tl2', name: 'Short Puff Sleeve', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Top:Puff+Sleeve' }
-]
-};
-
-const bottomSilhouettes = [
-{ id: 'h-line', name: 'H-Line', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=H-Line' },
-{ id: 'a-line', name: 'A-Line', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=A-Line' },
-{ id: 'mermaid-trumpet', name: 'Mermaid / Trumpet', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Mermaid/Trumpet' },
-{ id: 'princess-gown', name: 'Princess Gown', src: 'https://via.placeholder.com/400x400/fff8f8/888?text=Princess+Gown' }
-];
-
-const bottomBasesBySilhouette = {
-'h-line': [
-{ id: 'bh1', name: 'Clean H-Line Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:H-Line' },
-{ id: 'bh2', name: 'Pleated H-Line', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Pleated+H' }
-],
-'a-line': [
-{ id: 'ba1', name: 'Classic A-Line Skirt', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:A-Line' },
-{ id: 'ba2', name: 'Flowing A-Line', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Flow+A-Line' }
-],
-'mermaid-trumpet': [
-{ id: 'bm1', name: 'Fishtail Cut', src: 'https://i.postimg.cc/90BbXD0R/Bottom-Only.png' },
-{ id: 'bm2', name: 'Sculpted Trumpet', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Trumpet' }
-],
-'princess-gown': [
-{ id: 'bp1', name: 'Full Ball Gown', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:BallGown' },
-{ id: 'bp2', name: 'Cathedral Princess', src: 'https://via.placeholder.com/600x900/fff8f8/888?text=Bottom:Princess' }
-]
-};
-
-const closures = [
-{ id: 'c1', name: 'Zipper', src: 'https://via.placeholder.com/600x900/fff8f8/d4a373?text=Zipper' },
-{ id: 'c2', name: 'Lace-up', src: 'https://via.placeholder.com/600x900/fff8f8/d4a373?text=Lace-up' },
-{ id: 'c3', name: 'Buttons & Loops', src: 'https://via.placeholder.com/600x900/fff8f8/d4a373?text=Buttons' }
-];
-
-let selTopSilhouette = null;
-let selTop = topBasesBySilhouette['off-shoulder'][0];
-let selBottomSilhouette = null;
-let selBottom = bottomBasesBySilhouette['mermaid-trumpet'][0];
-let selClosure = null;
-
-let scrollInterval;
-const canvas = document.getElementById('dressCanvas'), ctx = canvas.getContext('2d');
-
-function collectAllImageUrls() {
-const topList = Object.values(topBasesBySilhouette).flat();
-const botList = Object.values(bottomBasesBySilhouette).flat();
-return [
-...topSilhouettes.map(x => x.src),
-...topList.map(x => x.src),
-...bottomSilhouettes.map(x => x.src),
-...botList.map(x => x.src),
-...closures.map(x => x.src)
-];
-}
-
-function preloadAllImages() {
-const allUrls = [...new Set(collectAllImageUrls())];
-let loadedCount = 0;
-const total = allUrls.length;
-const bar = document.getElementById('loader-bar');
-
-setTimeout(() => {
-const pre = document.getElementById('preloader');
-if (pre && pre.style.visibility !== 'hidden') {
-pre.style.opacity = '0';
-setTimeout(() => { pre.style.visibility = 'hidden'; init(); }, 500);
-}
-}, 2500);
-
-allUrls.forEach(url => {
-const img = new Image();
-img.crossOrigin = "anonymous";
-img.onload = () => {
-loadedCount++;
-if (bar) bar.style.width = (loadedCount / total * 100) + '%';
-if(loadedCount === total) {
-setTimeout(() => {
-const pre = document.getElementById('preloader');
-if (pre) pre.style.opacity = '0';
-setTimeout(() => {
-if (pre) pre.style.visibility = 'hidden';
-init();
-}, 800);
-}, 500);
-}
-};
-img.onerror = img.onload;
-img.src = url;
-});
-}
-
-function init() {
-renderSilhouetteList('top-silhouette-options', topSilhouettes, 'top-silhouette');
-renderSilhouetteList('bottom-silhouette-options', bottomSilhouettes, 'bottom-silhouette');
-renderClosureList();
-renderFAQ();
-updateSummary();
-updateCanvas();
-}
-
-function startScroll(id, step) {
-const el = document.getElementById(id);
-stopScroll();
-scrollInterval = setInterval(() => { el.scrollLeft += step; }, 15);
-}
-function stopScroll() { clearInterval(scrollInterval); }
-
-function setStepBadge(badgeId, text) {
-const badge = document.getElementById(badgeId);
-if (!badge) return;
-badge.textContent = `${text} (Change)`;
-badge.style.display = 'inline-block';
-}
-
-function showStep(stepId) {
-const el = document.getElementById(stepId);
-if (!el) return;
-el.classList.add('active-step');
-}
-
-function reopenStep(stepId) {
-showStep(stepId);
-document.getElementById(stepId).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function renderSilhouetteList(containerId, listData, kind) {
-const el = document.getElementById(containerId);
-if (!el) return;
-el.innerHTML = '';
-
-listData.forEach(item => {
-const div = document.createElement('div');
-div.className = 'option-item is-silhouette';
-div.innerHTML = `
-<div class="img-container"><img src="${item.src}" alt="${item.name}"></div>
-<span>${item.name}</span>
-`;
-
-div.onclick = () => {
-el.querySelectorAll('.option-item').forEach(x => x.classList.remove('active'));
-div.classList.add('active');
-
-if (kind === 'top-silhouette') {
-selTopSilhouette = item;
-document.getElementById('step-top-silhouette').classList.add('completed-step');
-setStepBadge('badge-top-silhouette', item.name);
-const matchingTops = topBasesBySilhouette[item.id] || [];
-selTop = matchingTops[0] || selTop;
-renderVariantList('top-options', matchingTops, 'top');
-showStep('step-top-item');
-document.getElementById('step-top-item').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-} else if (kind === 'bottom-silhouette') {
-selBottomSilhouette = item;
-document.getElementById('step-bottom-silhouette').classList.add('completed-step');
-setStepBadge('badge-bottom-silhouette', item.name);
-const matchingBottoms = bottomBasesBySilhouette[item.id] || [];
-selBottom = matchingBottoms[0] || selBottom;
-renderVariantList('bottom-options', matchingBottoms, 'bottom');
-showStep('step-bottom-item');
-document.getElementById('step-bottom-item').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-updateSummary();
-updateCanvas();
-};
-
-el.appendChild(div);
-});
-}
-
-function renderVariantList(containerId, items, type) {
-const el = document.getElementById(containerId);
-if (!el) return;
-el.innerHTML = '';
-
-items.forEach((item, idx) => {
-const div = document.createElement('div');
-div.className = `option-item is-${type} ${idx === 0 ? 'active' : ''}`;
-div.innerHTML = `
-<div class="img-container"><img src="${item.src}" alt="${item.name}"></div>
-<span>${item.name}</span>
-`;
-
-div.onclick = () => {
-el.querySelectorAll('.option-item').forEach(x => x.classList.remove('active'));
-div.classList.add('active');
-
-if (type === 'top') {
-selTop = item;
-document.getElementById('step-top-item').classList.add('completed-step');
-setStepBadge('badge-top-item', item.name);
-showStep('step-bottom-silhouette');
-document.getElementById('step-bottom-silhouette').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-} else if (type === 'bottom') {
-selBottom = item;
-document.getElementById('step-bottom-item').classList.add('completed-step');
-setStepBadge('badge-bottom-item', item.name);
-showStep('step-closure');
-document.getElementById('step-closure').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-updateSummary();
-updateCanvas();
-};
-
-el.appendChild(div);
-});
-}
-
-function renderClosureList() {
-const el = document.getElementById('closure-options');
-if (!el) return;
-el.innerHTML = '';
-
-closures.forEach(item => {
-const div = document.createElement('div');
-div.className = 'option-item is-closure';
-div.innerHTML = `
-<div class="img-container"><img src="${item.src}" alt="${item.name}"></div>
-<span>${item.name}</span>
-`;
-
-div.onclick = () => {
-el.querySelectorAll('.option-item').forEach(x => x.classList.remove('active'));
-div.classList.add('active');
-selClosure = item;
-document.getElementById('step-closure').classList.add('completed-step');
-setStepBadge('badge-closure', item.name);
-showStep('step-form');
-document.getElementById('step-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-updateSummary();
-updateCanvas();
-};
-
-el.appendChild(div);
-});
-}
-
-function updateSummary() {
-document.getElementById('sum-top-sil').textContent = selTopSilhouette ? selTopSilhouette.name : '—';
-document.getElementById('sum-top').textContent = selTopSilhouette && selTop ? selTop.name : '—';
-document.getElementById('sum-bot-sil').textContent = selBottomSilhouette ? selBottomSilhouette.name : '—';
-document.getElementById('sum-bot').textContent = selBottomSilhouette && selBottom ? selBottom.name : '—';
-document.getElementById('sum-closure').textContent = selClosure ? selClosure.name : '—';
-}
-
-function renderFAQ() {
-const container = document.getElementById('faq-container');
-if(!container) return;
-container.innerHTML = '';
-const faqs = [
-{ q: "How long does it take? Can rush production be arranged for a quicker timeframe?", a: " The production time for your gown is approximately 3 to 6 months after all details are confirmed. Please note that the shipping period will vary depending on your destination. Once we finalize all the details, no further alterations can be made. \n\nDepending on the circumstances, we may be able to accommodate rush orders. There is typically an extra charge for rush orders to cover the expedited production and handling costs. Please contact us for specific pricing details based on your order." },
-{ q: "Physical fitting?", a: "Yes, we have designated studios. Please book 2 weeks in advance." },
-{ q: "Custom consultation?", a: "Contact us with your reference to check feasibility." }
-];
-faqs.forEach(f => {
-const div = document.createElement('div');
-div.className = 'faq-item';
-div.innerHTML = `<button class="faq-question">${f.q} <span>+</span></button><div class="faq-answer"><p style="padding-bottom:20px;">${f.a}</p></div>`;
-div.onclick = () => {
-const ans = div.querySelector('.faq-answer');
-const isOpen = ans.style.maxHeight && ans.style.maxHeight !== '0px';
-ans.style.maxHeight = isOpen ? '0px' : ans.scrollHeight + 'px';
-div.querySelector('span').innerText = isOpen ? '+' : '-';
-};
-container.appendChild(div);
-});
-}
-
-function jumpTo(id) {
-const el = document.getElementById(id);
-if(el) el.scrollIntoView({ behavior: 'smooth' });
-}
-
-function drawSignatureOnCanvas() {
-ctx.save();
-ctx.fillStyle = "#8f7e67";
-ctx.textAlign = "right";
-ctx.textBaseline = "top";
-const nameInput = (document.getElementById('u-name').value || "Bridal Name").trim();
-const displayName = nameInput.length > 22 ? nameInput.slice(0, 22) + "…" : nameInput;
-ctx.font = "italic 18px Palatino";
-ctx.fillText(`Designed by [${displayName}]`, 564, 36);
-ctx.font = "italic 20px Palatino";
-ctx.fillText("& Bridallel", 564, 62);
-ctx.restore();
-}
-
-function updateCanvas() {
-const tImg = new Image(); tImg.crossOrigin = "anonymous"; tImg.src = selTop.src;
-tImg.onload = () => {
-const bImg = new Image(); bImg.crossOrigin = "anonymous"; bImg.src = selBottom.src;
-bImg.onload = () => {
-ctx.clearRect(0, 0, 600, 900);
-ctx.fillStyle = "#bcaf9c";
-ctx.fillRect(0, 0, 600, 900);
-
-ctx.globalCompositeOperation = 'source-over';
-ctx.drawImage(tImg, 0, 0, 600, 900);
-ctx.drawImage(bImg, 0, 0, 600, 900);
-
-drawSignatureOnCanvas();
-};
-};
-}
-
-function submitForm() {
-const closureLabel = selClosure ? selClosure.name : "Not selected yet";
-alert(
-"Inquiry Sent!\n" +
-"Top Silhouette: " + (selTopSilhouette ? selTopSilhouette.name : "-") + "\n" +
-"Top: " + (selTopSilhouette && selTop ? selTop.name : "-") + "\n" +
-"Bottom Silhouette: " + (selBottomSilhouette ? selBottomSilhouette.name : "-") + "\n" +
-"Bottom: " + (selBottomSilhouette && selBottom ? selBottom.name : "-") + "\n" +
-"Closure: " + closureLabel
-);
-}
-
-function downloadDesign() {
-const link = document.createElement('a');
-link.download = `Bridal-Design.png`;
-link.href = canvas.toDataURL();
-link.click();
-}
-
-window.onload = preloadAllImages;
-</script>
-</body>
-</html>
+{ id: 'ts1', name: 'Delicate Straps',
